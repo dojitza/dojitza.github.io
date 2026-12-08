@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="hr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W0oqE2JvSZXB3jaSl2zlOJExJr/yexO8eJ5yo1MHmEM='; style-src 'unsafe-inline'; form-action https://apps.kotarski.dev; base-uri 'none'"><title>Kotarski Apps: prijenos profila</title><style>body{font:1.15rem/1.6 system-ui;max-width:38rem;margin:3rem auto;padding:0 1.25rem;background:#fff2e4;color:#35164a}button{padding:.75rem;font:inherit}a{color:inherit}</style></head>
+<body><h1>Igra je preseljena</h1>
+<p>Za nastavak s profilom spremljenim u ovom pregledniku prenesi ga na novu adresu.</p>
+<form action="https://apps.kotarski.dev/_session" method="post"><button type="submit" disabled>Prenesi profil i nastavi</button></form>
+<p><a href="https://apps.kotarski.dev/">Nastavi bez prijenosa</a></p>
+<script>
+const host='https://apps.kotarski.dev';
+const q=new URLSearchParams(location.search);
+const old=q.get('legacy')||'/';
+q.delete('legacy');
+const appPath=/^\/(?:dzinks|slovotoranj|rijetko-crtanje)(?:\/[a-zA-Z0-9_-]+)?\/?$/;
+const keys=['basti.identity','basti.groups','basti.last','slovotoranj.player.v1','plima.player.v1','rijetkocrtanje.player.v1','sweetspot.player.v1','rijetkocrtanje.group.v1'];
+const href=document.querySelector('a');
+const form=document.querySelector('form');
+const path=old.replace(/^\/plima-rijeci(?=\/|$)/,'/slovotoranj').replace(/^\/sweet-spot(?=\/|$)/,'/rijetko-crtanje');
+if(location.origin!=='https://kotarski.dev'||!appPath.test(path)){
+  form.remove();
+}else{
+  const tail=path+(q.size?'?'+q.toString():'')+location.hash;
+  const url=new URL(tail,host);
+  href.href=url.href;
+  const add=(name,value)=>{const node=document.createElement('input');node.type='hidden';node.name=name;node.value=value;form.append(node);};
+  add('next',tail);
+  form.querySelector('button').disabled=false;
+  form.addEventListener('submit',()=>{
+    for(const field of form.querySelectorAll('input:not([name=next])'))field.remove();
+    try{for(const key of keys){const value=localStorage.getItem(key);if(value&&value.length<4096)add(key,value);}}catch{}
+  });
+}
+</script>
+</body></html>
